@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TicketDesk — управление заявками</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div class="brand"><div class="brand-icon">T</div><div><strong>TicketDesk</strong><span>Управление заявками</span></div></div>
+      <div class="topbar-right"><span class="status-dot"></span><span>Локальная учебная система</span></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="page-intro">
+      <div><p class="eyebrow">Панель управления</p><h1>Заявки на обслуживание</h1><p class="muted">Создавайте заявки, отслеживайте статусы и проверяйте историю изменений.</p></div>
+      <span id="version" class="version">Загрузка версии…</span>
+    </div>
+
+    <div class="stats" aria-label="Сводка по заявкам">
+      <div class="stat"><span>Всего заявок</span><strong id="s-total">—</strong></div>
+      <div class="stat"><span>Новые</span><strong id="s-new">—</strong></div>
+      <div class="stat"><span>В работе</span><strong id="s-progress">—</strong></div>
+      <div class="stat"><span>Выполнены</span><strong id="s-done">—</strong></div>
+      <div class="stat"><span>Отменены</span><strong id="s-cancelled">—</strong></div>
+    </div>
+
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <div class="layout">
+      <section class="panel editor" aria-labelledby="form-heading">
+        <div class="panel-heading"><div><span class="kicker">01 / Редактор</span><h2 id="form-heading">Новая заявка</h2></div></div>
+        <form id="ticket-form">
+          <label for="title">Название <em>*</em></label>
+          <input id="title" name="title" type="text" maxlength="100" minlength="3" placeholder="Например: Не работает принтер" required>
+          <div class="help">От 3 до 100 символов</div>
+
+          <label for="description">Описание</label>
+          <textarea id="description" name="description" rows="5" maxlength="500" placeholder="Опишите проблему или задачу…"></textarea>
+          <div class="help">До 500 символов</div>
+
+          <label for="priority">Приоритет</label>
+          <select id="priority" name="priority">
+            <option value="low">Низкий</option>
+            <option value="medium" selected>Средний</option>
+            <option value="high">Высокий</option>
+          </select>
+
+          <div class="form-actions"><button id="save-btn" class="btn btn-primary" type="submit">Создать заявку</button><button id="cancel-edit" class="btn btn-quiet" type="button" hidden>Отмена</button></div>
+        </form>
+        <div class="tip"><strong>Для проверки:</strong> попробуйте поиск, фильтры, изменение приоритета, переходы статусов и просмотр истории.</div>
+      </section>
+
+      <section class="panel tickets" aria-labelledby="list-heading">
+        <div class="panel-heading"><div><span class="kicker">02 / Реестр</span><h2 id="list-heading">Список заявок <span id="visible-count" class="counter">0</span></h2></div><button class="btn btn-quiet" id="refresh-btn" type="button">↻ Обновить</button></div>
+        <div class="filters">
+          <label class="filter-field"><span>Поиск</span><input id="filter-query" placeholder="Название или описание" type="search"></label>
+          <label class="filter-field"><span>Статус</span><select id="filter-status"><option value="">Любой</option><option value="new">Новая</option><option value="in_progress">В работе</option><option value="done">Выполнена</option><option value="cancelled">Отменена</option></select></label>
+          <label class="filter-field"><span>Приоритет</span><select id="filter-priority"><option value="">Любой</option><option value="low">Низкий</option><option value="medium">Средний</option><option value="high">Высокий</option></select></label>
+        </div>
+        <div id="ticket-list" class="ticket-list" aria-live="polite"><div class="empty">Загрузка заявок…</div></div>
+      </section>
+    </div>
+    <footer>TicketDesk · учебный проект по дисциплине «Тестирование и поддержка программных модулей» · Python + SQLite</footer>
+  </main>
+</body>
+</html>
