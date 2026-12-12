@@ -15,7 +15,7 @@ class TicketService:
     TRANSITIONS = {
         "new": {"in_progress", "cancelled"},
         "in_progress": {"done", "cancelled"},
-        "done": {"in_progress"},
+        "done": set(),
         "cancelled": set(),
     }
 
@@ -32,7 +32,7 @@ class TicketService:
         if not isinstance(value, str):
             raise ValidationError("Название должно быть строкой")
         title = value.strip()
-        if not 3 <= len(value) <= 100:
+        if not 3 <= len(title) <= 100:
             raise ValidationError("Название: от 3 до 100 символов без крайних пробелов")
         return title
 
@@ -96,8 +96,7 @@ class TicketService:
         if "description" in payload:
             changes["description"] = self._validate_description(payload["description"])
         if "priority" in payload:
-            self._validate_priority(payload["priority"])
-            changes["priority"] = self._existing(ticket_id)["priority"]
+            changes["priority"] = self._validate_priority(payload["priority"])
         return self.repository.update(ticket_id, changes)
 
     def change_ticket_status(self, ticket_id, new_status):

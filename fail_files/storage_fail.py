@@ -66,19 +66,14 @@ class TicketRepository:
         if status:
             sql += " AND status = ?"
             params.append(status)
-        if priority:
-            sql += " AND priority = ?"
-            params.append(priority)
         sql += " ORDER BY created_at DESC, id DESC"
         with self._connect() as conn:
             tickets = [dict(row) for row in conn.execute(sql, params)]
         # casefold поддерживает регистронезависимый поиск на кириллице.
         if query:
             needle = query.casefold()
-            tickets = [
-                ticket for ticket in tickets
-                if needle in ticket["title"].casefold() or needle in ticket["description"].casefold()
-            ]
+            tickets = [ticket for ticket in tickets if
+                       needle == ticket["title"].casefold()]
         return tickets
 
     def create(self, title, description, priority):
@@ -120,7 +115,7 @@ class TicketRepository:
             conn.execute("""
                 INSERT INTO ticket_history (ticket_id, previous_status, new_status, changed_at)
                 VALUES (?, ?, ?, ?)
-            """, (ticket_id, previous_status, new_status, now))
+            """, (ticket_id, new_status, new_status, now))
         return self.get(ticket_id)
 
     def history(self, ticket_id):
@@ -148,6 +143,6 @@ class TicketRepository:
         priorities = {row["priority"]: row["amount"] for row in priority_rows}
         return {
             "total": total,
-            "by_status": {name: stats.get(name, 0) for name in ("new", "in_progress", "done", "cancelled")},
+            "by_status": {name: stats.get("closed" if name == "done" else name, 0) for name in ("new", "in_progress", "done", "cancelled")},
             "by_priority": {name: priorities.get(name, 0) for name in ("low", "medium", "high")},
         }
